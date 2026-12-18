@@ -39,7 +39,20 @@ Top-1 rectangle accuracy (%) on unseen objects, mean over 5 folds. *Clean* = ful
 | RGB-D, mask augmentation | 86.8 ± 2.6 | 85.3 | 86.3 (object) |
 | **RGB-D + validity mask, mask augmentation** | **88.0 ± 3.4** | **88.4** | **87.7 (edge)** |
 
-Depth adds little on Cornell (single objects on a plain table); the validity-mask model is the only RGB-D model that never falls below the RGB-only baseline. Fold-to-fold spread (3–4 points) is larger than the differences, so these are trends, not significant effects. Raw numbers: [`results/`](results/), figure: [`results/masking_curves.png`](results/masking_curves.png). Classification and transfer-learning results are produced by the notebook (see `figures/` after running it).
+Depth adds little on Cornell (single objects on a plain table); the validity-mask model stays closest to the RGB-only baseline: its 5-fold mean is at most about 0.6 points lower at any masking level, against up to 2.8 points for each of the other two RGB-D models. Fold-to-fold spread (3–4 points) is larger than the differences, so these are trends, not significant effects. Raw numbers: [`results/`](results/), figure: [`results/masking_curves.png`](results/masking_curves.png).
+
+**Classification and transfer learning (object-wise fold 0 only).** Test accuracy on unseen objects, from [`results/table_classification_test.csv`](results/table_classification_test.csv) and [`results/table_detection_test.csv`](results/table_detection_test.csv):
+
+| Model | Classification | Detection |
+|---|---|---|
+| CNN from scratch, RGB | 95.1 % | 85.2 % |
+| CNN from scratch, RGB-D + validity mask | 94.2 % | 88.6 % |
+| ResNet-18, RGB | 97.7 % | not run |
+| ResNet-18, RGB-D + validity mask | 97.3 % | 94.9 % |
+
+For detection, the gain of ResNet-18 over the scratch CNN with the same input is not significant after Holm correction (McNemar p = 0.043, corrected p = 0.087).
+
+**Which files to cite.** `results/` holds the reported numbers, and the classification figures in `figures/` match it. The CSV files in `outputs/` come from a separate, classification-only run of the notebook and differ slightly. In that run the scratch CNN scores 95.2 % with RGB and 95.9 % with RGB-D + validity mask, the opposite order, so the difference between these two inputs should not be interpreted.
 
 ![Accuracy vs. missing depth](results/masking_curves.png)
 
@@ -60,7 +73,8 @@ Depth adds little on Cornell (single objects on a plain table); the validity-mas
 │   └── inference.py     single-image inference (used by the front end)
 ├── train.py / evaluate.py / plot_results.py / run_all.sh   command-line pipeline for the full 5-fold grid
 ├── app/app.py                       web front end (Gradio)
-├── results/                         CSV results of the 5-fold experiments + main figure
+├── results/                         reported CSV results (5-fold grid and fold-0 notebook run) + main figure
+├── outputs/                         notebook output folder (CSV tables of a separate classification run)
 ├── figures/                         figures written by the notebook
 ├── data/README.md, data/z.txt       dataset information and the image-to-object map
 ├── docs/                            proposal document
