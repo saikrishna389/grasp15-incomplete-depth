@@ -1,4 +1,4 @@
 model,test_rectangle_accuracy,n_images,params_M,ms_per_image
-CNN (RGB),0.852,176,1.898,35.29
-CNN (RGB-D+mask),0.886,176,1.903,42.353
-ResNet-18 TL (RGB-D+mask),0.949,176,3.593,38.092
+CNN (RGB),0.886,176,1.898,33.346
+CNN (RGB-D+mask),0.864,176,1.903,39.501
+ResNet-18 TL (RGB-D+mask),0.898,176,3.593,36.57

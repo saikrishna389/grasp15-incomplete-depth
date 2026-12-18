@@ -41,18 +41,19 @@ Top-1 rectangle accuracy (%) on unseen objects, mean over 5 folds. *Clean* = ful
 
 Depth adds little on Cornell (single objects on a plain table); the validity-mask model stays closest to the RGB-only baseline: its 5-fold mean is at most about 0.6 points lower at any masking level, against up to 2.8 points for each of the other two RGB-D models. Fold-to-fold spread (3–4 points) is larger than the differences, so these are trends, not significant effects. Raw numbers: [`results/`](results/), figure: [`results/masking_curves.png`](results/masking_curves.png).
 
-**Classification and transfer learning (object-wise fold 0 only).** Test accuracy on unseen objects, from [`results/table_classification_test.csv`](results/table_classification_test.csv) and [`results/table_detection_test.csv`](results/table_detection_test.csv):
+**Classification and transfer learning (object-wise fold 0 only).** Test accuracy on unseen objects. The reported run is the Kaggle run whose outputs are saved in [`notebooks/grasp15_phase2.ipynb`](notebooks/grasp15_phase2.ipynb); an earlier complete run of the same experiments is shown in brackets.
 
 | Model | Classification | Detection |
 |---|---|---|
-| CNN from scratch, RGB | 95.1 % | 85.2 % |
-| CNN from scratch, RGB-D + validity mask | 94.2 % | 88.6 % |
-| ResNet-18, RGB | 97.7 % | not run |
-| ResNet-18, RGB-D + validity mask | 97.3 % | 94.9 % |
+| CNN from scratch, RGB | 95.5 % (95.1 %) | 88.6 % (85.2 %) |
+| CNN from scratch, RGB-D + validity mask | 94.7 % (94.2 %) | 86.4 % (88.6 %) |
+| ResNet-18, RGB | 96.7 % (97.7 %) | not run |
+| ResNet-18, RGB-D + validity mask | 97.7 % (97.3 %) | 89.8 % (94.9 %) |
 
-For detection, the gain of ResNet-18 over the scratch CNN with the same input is not significant after Holm correction (McNemar p = 0.043, corrected p = 0.087).
+* **Transfer learning:** ResNet-18 scores higher than the scratch CNN with the same input in both runs, but the detection gain is not significant (reported run: McNemar p = 0.36, Holm-corrected p = 0.72; earlier run: corrected p = 0.087).
+* **RGB vs. RGB-D + validity mask:** the order changes between the two runs for CNN detection and for ResNet-18 classification, so fold 0 alone does not show that either input is better.
 
-**Which files to cite.** `results/` holds the reported numbers, and the classification figures in `figures/` match it. The CSV files in `outputs/` come from a separate, classification-only run of the notebook and differ slightly. In that run the scratch CNN scores 95.2 % with RGB and 95.9 % with RGB-D + validity mask, the opposite order, so the difference between these two inputs should not be interpreted.
+**Where the numbers are.** `results/` and `figures/` hold the reported run and the 5-fold grid; [`results/earlier_run/`](results/earlier_run/) holds the earlier run. The CSV files in `outputs/` come from another, classification-only run and are not reported.
 
 ![Accuracy vs. missing depth](results/masking_curves.png)
 
@@ -73,7 +74,7 @@ For detection, the gain of ResNet-18 over the scratch CNN with the same input is
 │   └── inference.py     single-image inference (used by the front end)
 ├── train.py / evaluate.py / plot_results.py / run_all.sh   command-line pipeline for the full 5-fold grid
 ├── app/app.py                       web front end (Gradio)
-├── results/                         reported CSV results (5-fold grid and fold-0 notebook run) + main figure
+├── results/                         reported CSV results (5-fold grid and fold-0 Kaggle run) + main figure; earlier_run/ = previous fold-0 run
 ├── outputs/                         notebook output folder (CSV tables of a separate classification run)
 ├── figures/                         figures written by the notebook
 ├── data/README.md, data/z.txt       dataset information and the image-to-object map
