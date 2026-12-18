@@ -12,7 +12,7 @@ authors:
   - family-names: "Muthukrishnan"
     given-names: "Uttam"
 version: 1.0.1
-date-released: 2026-12-20
+date-released: 2026-12-18
 license: MIT
 doi: "10.5281/zenodo.25396165"
 repository-code: "https://github.com/saikrishna389/grasp15-incomplete-depth"
