@@ -1,0 +1,29 @@
+# data (download separately, see data/README.md) - only the object map z.txt is tracked
+data/*
+!data/README.md
+!data/z.txt
+# training artefacts
+runs/
+# notebook outputs: keep the CSV tables, ignore checkpoints
+outputs/*
+!outputs/*.csv
+cache/
+*.pt
+*.npy
+*.npz
+# python / jupyter / OS
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.venv/
+venv/
+.DS_Store
+*.log
+# LaTeX build files (report/)
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.out
+*.synctex.gz

@@ -1,0 +1,4 @@
+,images,objects
+train,639,194
+validation,70,62
+test (unseen objects),176,49

@@ -1,0 +1,12 @@
+{
+  "title": "Grasp Detection When Depth Measurements Are Incomplete (Cornell Grasp Dataset)",
+  "description": "PyTorch code, notebook and results for a Pattern Recognition course project: RGB-only vs. RGB-D CNN grasp detectors and grasp-rectangle classifiers on unseen objects of the Cornell Grasp Dataset under progressive depth masking, with a CNN trained from scratch, an ImageNet-pretrained ResNet-18 (transfer learning), a depth-validity channel and depth-masking augmentation.",
+  "upload_type": "software",
+  "license": "MIT",
+  "creators": [
+    {"name": "Nadakuduru, Sai Krishna"},
+    {"name": "Muthukrishnan, Uttam"}
+  ],
+  "keywords": ["grasp detection", "CNN", "RGB-D", "missing depth", "transfer learning", "Cornell Grasp Dataset"],
+  "version": "1.0.0"
+}

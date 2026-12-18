@@ -1,0 +1,13 @@
+model,strategy,clean,all_depth_removed,AUC
+RGB-D,block,87.0,86.8,86.3
+RGB-D,edge,87.0,86.8,86.7
+RGB-D,object,87.0,86.8,86.0
+RGB-D,random,87.0,86.8,87.0
+RGB-D (mask-aug),block,86.8,85.3,86.6
+RGB-D (mask-aug),edge,86.8,85.3,86.7
+RGB-D (mask-aug),object,86.8,85.3,86.3
+RGB-D (mask-aug),random,86.8,85.3,86.9
+RGB-D + validity mask (mask-aug),block,88.0,88.4,87.9
+RGB-D + validity mask (mask-aug),edge,88.0,88.4,87.7
+RGB-D + validity mask (mask-aug),object,88.0,88.4,87.9
+RGB-D + validity mask (mask-aug),random,88.0,88.4,88.0

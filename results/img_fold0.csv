@@ -1,0 +1,2 @@
+run,modality,mask_aug,split,fold,strategy,level,acc,n,valid_frac
+runs/img/rgbd_f0,rgbd,False,image,0,random,0.0,0.8983,177,1.0000
