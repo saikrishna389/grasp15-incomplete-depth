@@ -14,6 +14,7 @@ authors:
 version: 1.0.0
 date-released: 2026-12-20
 license: MIT
+doi: "10.5281/zenodo.25396166"
 repository-code: "https://github.com/saikrishna389/grasp15-incomplete-depth"
 keywords:
   - grasp detection
