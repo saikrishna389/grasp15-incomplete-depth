@@ -1,6 +1,6 @@
 # Grasp Detection When Depth Measurements Are Incomplete
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25396166.svg)](https://doi.org/10.5281/zenodo.25396166)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25396165.svg)](https://doi.org/10.5281/zenodo.25396165)
 ![Python](https://img.shields.io/badge/python-3.9%2B-blue)
 ![PyTorch](https://img.shields.io/badge/PyTorch-2.x-ee4c2c)
 ![License: MIT](https://img.shields.io/badge/license-MIT-green)
