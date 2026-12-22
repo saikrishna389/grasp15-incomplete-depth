@@ -11,7 +11,7 @@ authors:
     given-names: "Sai Krishna"
   - family-names: "Muthukrishnan"
     given-names: "Uttam"
-version: 1.0.3
+version: 1.0.4
 date-released: 2026-12-22
 license: MIT
 doi: "10.5281/zenodo.25396165"

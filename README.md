@@ -1,155 +1,162 @@
 # Grasp Detection When Depth Measurements Are Incomplete
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25396165.svg)](https://doi.org/10.5281/zenodo.25396165)
-![Python](https://img.shields.io/badge/python-3.9%2B-blue)
-![PyTorch](https://img.shields.io/badge/PyTorch-2.x-ee4c2c)
-![License: MIT](https://img.shields.io/badge/license-MIT-green)
 
-Pattern Recognition course project (Project 15, IEEE SEA 2027 CNN project catalogue, Track 02: robot perception and manipulation).
+Pattern Recognition course project, Project 15.
+Sai Krishna Nadakuduru and Uttam Muthukrishnan.
 
-**Question.** Does a CNN grasp detector that uses depth (RGB-D) beat one that uses only colour (RGB) on *objects it has never seen*, and what happens when part of the depth image is missing, as it is for transparent, shiny or dark objects?
+## What this project is about
 
-We train CNNs on the **Cornell Grasp Dataset**, test them on unseen objects (object-wise 5-fold cross-validation), progressively remove 0–100 % of the depth pixels with four realistic failure patterns, and test a cheap robustness recipe: **depth-masking augmentation plus a depth-validity input channel**. Every experiment compares a **CNN trained from scratch** with an **ImageNet-pretrained ResNet-18 (transfer learning)**.
+A robot that picks things up needs to know where to grab them. It usually looks with a normal colour camera (RGB) and a depth camera (D). The depth camera often fails on glass, shiny or dark objects and leaves holes in the depth image.
 
-| Kaggle notebook | Dataset |
-|---|---|
-| [Kaggle notebook](https://www.kaggle.com/code/Krishna389/grasp15-incomplete-depth) | [Cornell Grasp (Kaggle mirror)](https://www.kaggle.com/datasets/oneoneliu/cornell-grasp) |
+We wanted to find out:
 
----
+1. Does adding depth help a CNN find good grasps on objects it has never seen?
+2. What happens when parts of the depth image are missing?
+3. Does a pretrained network (ResNet-18) do better than a small CNN trained from scratch?
 
-## Two tasks on the same data
+We use the Cornell Grasp Dataset. The test objects are never used for training (object-wise 5-fold cross-validation).
 
-| | Task B: grasp-rectangle **classification** | Task C: grasp **detection** (main task) |
-|---|---|---|
-| Input | 96×96 patch cut out along a candidate grasp rectangle | whole image, 224×224 centre crop |
-| Output | *graspable* vs. *not graspable* (2 classes) | best grasp rectangle (centre, angle, width) |
-| Labels | Cornell positive / negative rectangles | Cornell positive rectangles |
-| Metric | accuracy, precision, recall, F1, ROC-AUC, confusion matrix | rectangle criterion: IoU > 25 % and angle error < 30° |
-| From scratch | `SmallCNN` (4 conv blocks, 1.2 M parameters) | GR-ConvNet-style generative CNN (1.9 M) |
-| Transfer learning | ResNet-18, ImageNet weights (11.2 M) | ResNet-18 encoder + U-Net decoder (3.6 M) |
+- Kaggle notebook: https://www.kaggle.com/code/Krishna389/grasp15-incomplete-depth
+- Dataset: https://www.kaggle.com/datasets/oneoneliu/cornell-grasp
 
-## Results so far (detection, 5 object-wise folds, 20 epochs)
+## What we did
 
-Top-1 rectangle accuracy (%) on unseen objects, mean over 5 folds. *Clean* = full depth, *p = 1.0* = all depth removed, *AUC* = mean accuracy over all masking levels (worst strategy shown).
+We worked on two tasks:
 
-| Model | Clean | p = 1.0 | AUC (worst strategy) |
+- **Classification:** we cut a small 96×96 patch around a grasp rectangle and the model says "good grasp" or "bad grasp". Models: a small CNN from scratch (1.2 M parameters) and ResNet-18 (11.2 M).
+- **Detection (main task):** the model looks at the whole image (224×224) and draws the best grasp rectangle. A grasp counts as correct if it overlaps a true grasp by more than 25 % and the angle is off by less than 30°. Models: a GR-ConvNet-style CNN (1.9 M) and a ResNet-18 U-Net (3.6 M).
+
+To test missing depth, we removed 0 % to 100 % of the depth pixels in four ways: random pixels, blocks, edges and the object itself. We also tried a simple fix: during training we randomly remove depth, and we give the model an extra channel that says which depth pixels are missing (the "validity mask").
+
+## Results
+
+**Detection, 5 folds, 20 epochs** (accuracy in %, average over 5 folds):
+
+| Model | Full depth | No depth at all | Average over all levels (worst pattern) |
 |---|---|---|---|
 | RGB only | 87.8 ± 3.5 | 87.8 | 87.8 |
 | RGB-D | 87.0 ± 3.1 | 86.8 | 86.0 (object) |
-| RGB-D, mask augmentation | 86.8 ± 2.6 | 85.3 | 86.3 (object) |
-| **RGB-D + validity mask, mask augmentation** | **88.0 ± 3.4** | **88.4** | **87.7 (edge)** |
+| RGB-D + depth removed during training | 86.8 ± 2.6 | 85.3 | 86.3 (object) |
+| RGB-D + validity mask + depth removed during training | 88.0 ± 3.4 | 88.4 | 87.7 (edge) |
 
-Depth adds little on Cornell (single objects on a plain table); the validity-mask model stays closest to the RGB-only baseline: its 5-fold mean is at most about 0.6 points lower at any masking level, against up to 2.8 points for each of the other two RGB-D models. Fold-to-fold spread (3–4 points) is larger than the differences, so these are trends, not significant effects. Raw numbers: [`results/`](results/), figure: [`results/masking_curves.png`](results/masking_curves.png).
+What we see:
+- On Cornell, depth does not help much. The objects are single items on a plain table, so colour is already enough.
+- The validity-mask model holds up best when depth is missing. It is never more than about 0.6 points below RGB only. The other two RGB-D models drop by up to 2.8 points.
+- The results change by 3–4 points from fold to fold, which is more than the differences between models. So these are trends, not proven differences.
 
-**Classification and transfer learning (object-wise fold 0 only).** Test accuracy on unseen objects. The reported run is the Kaggle run whose outputs are saved in [`notebooks/grasp15_phase2.ipynb`](notebooks/grasp15_phase2.ipynb); an earlier complete run of the same experiments is shown in brackets.
+**Classification and detection on fold 0 only** (the run saved in the notebook; an earlier run is in brackets):
 
 | Model | Classification | Detection |
 |---|---|---|
-| CNN from scratch, RGB | 95.5 % (95.1 %) | 88.6 % (85.2 %) |
-| CNN from scratch, RGB-D + validity mask | 94.7 % (94.2 %) | 86.4 % (88.6 %) |
+| Small CNN, RGB | 95.5 % (95.1 %) | 88.6 % (85.2 %) |
+| Small CNN, RGB-D + validity mask | 94.7 % (94.2 %) | 86.4 % (88.6 %) |
 | ResNet-18, RGB | 96.7 % (97.7 %) | not run |
 | ResNet-18, RGB-D + validity mask | 97.7 % (97.3 %) | 89.8 % (94.9 %) |
 
-* **Transfer learning:** ResNet-18 scores higher than the scratch CNN with the same input in both runs, but the detection gain is not significant (reported run: McNemar p = 0.36, Holm-corrected p = 0.72; earlier run: corrected p = 0.087).
-* **RGB vs. RGB-D + validity mask:** the order changes between the two runs for CNN detection and for ResNet-18 classification, so fold 0 alone does not show that either input is better.
-
-**Where the numbers are.** `results/` and `figures/` hold the reported run and the 5-fold grid; [`results/earlier_run/`](results/earlier_run/) holds the earlier run. The CSV files in `outputs/` come from another, classification-only run and are not reported.
+- ResNet-18 beats the small CNN in both runs. For detection the difference is not significant (McNemar test, Holm-corrected p = 0.72; earlier run p = 0.087).
+- RGB vs. RGB-D + validity mask: the winner changes between the two runs, so fold 0 alone can't tell us which is better.
 
 ![Accuracy vs. missing depth](results/masking_curves.png)
 
-## Repository structure
+Where to find the numbers:
+- `results/` and `figures/`: the reported run and the 5-fold results
+- `results/earlier_run/`: the earlier run
+- `outputs/`: CSV files from a separate classification-only run (not reported)
+
+## Folders
 
 ```
-├── notebooks/grasp15_phase2.ipynb   main notebook: every step from data loading to Grad-CAM (Kaggle-ready)
-├── grasp15/                         Python package
-│   ├── data.py          Cornell loading, crop/resize/normalisation, object-wise splits, detection targets
-│   ├── masking.py       progressive depth masking: random, block, edge, object
-│   ├── geometry.py      grasp rectangles and the Cornell rectangle criterion
-│   ├── model.py         detectors: GR-ConvNet-style CNN and ResNet-18 transfer-learning U-Net
-│   ├── post.py          output maps -> grasp rectangles
-│   ├── evaluation.py    rectangle accuracy, per-image outcomes, McNemar test, Holm correction
-│   ├── patches.py       Task B: rectangle-aligned patches and dataset
-│   ├── classifiers.py   Task B: SmallCNN and ResNet-18 classifier
-│   ├── gradcam.py       Grad-CAM
-│   └── inference.py     single-image inference (used by the front end)
-├── train.py / evaluate.py / plot_results.py / run_all.sh   command-line pipeline for the full 5-fold grid
-├── app/app.py                       web front end (Gradio)
-├── results/                         reported CSV results (5-fold grid and fold-0 Kaggle run) + main figure; earlier_run/ = previous fold-0 run
-├── outputs/                         notebook output folder (CSV tables of a separate classification run)
-├── figures/                         figures written by the notebook
-├── data/README.md, data/z.txt       dataset information and the image-to-object map
-├── docs/                            proposal document
-├── tests/                           smoke tests on a synthetic dataset
-├── tools/make_synthetic_cornell.py  tiny fake dataset for testing
-├── requirements.txt, LICENSE, CITATION.cff, .zenodo.json
+notebooks/grasp15_phase2.ipynb   main notebook, runs everything (works on Kaggle)
+grasp15/                         our Python code
+    data.py           loads Cornell, crops images, makes the object-wise splits
+    masking.py        removes depth (random, block, edge, object)
+    geometry.py       grasp rectangles and the "is this grasp correct" check
+    model.py          detection models
+    post.py           turns model output into a grasp rectangle
+    evaluation.py     accuracy, McNemar test, Holm correction
+    patches.py        makes the patches for classification
+    classifiers.py    small CNN and ResNet-18 classifiers
+    gradcam.py        Grad-CAM heatmaps
+    inference.py      runs a model on one image (used by the app)
+train.py, evaluate.py, plot_results.py, run_all.sh   run the full 5-fold experiment from the terminal
+app/app.py           small web app to try the model
+results/, figures/, outputs/   saved results and plots
+data/                how to download the dataset, and z.txt (which image is which object)
+docs/                pipeline diagram
+tests/, tools/       quick tests on a tiny fake dataset
 ```
 
-## Installation
+## Setup
 
 ```bash
 git clone https://github.com/saikrishna389/grasp15-incomplete-depth.git
 cd grasp15-incomplete-depth
-python3 -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
+python3 -m venv .venv
+source .venv/bin/activate        # on Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
-Then download the dataset as described in [`data/README.md`](data/README.md) (into `data/cornell/`).
-Works on NVIDIA GPUs (CUDA), Apple Silicon (MPS) and CPU (slow). Tested with Python 3.9–3.13 and PyTorch 2.x.
+Download the dataset into `data/cornell/` (see `data/README.md`).
+It runs on an NVIDIA GPU, an Apple Silicon Mac or a CPU (slow). We used Python 3.9–3.13 and PyTorch 2.
 
 ## How to run
 
-**1. Notebook (recommended).**
-* *Kaggle:* open the notebook, *Add Input* → dataset `oneoneliu/cornell-grasp`, *Settings* → Accelerator **GPU** and Internet **on**, then *Run All*.
-* *Locally:* `jupyter notebook notebooks/grasp15_phase2.ipynb`, then *Run All*.
+**Notebook (easiest)**
 
-The notebook trains 4 classifiers (≈ 5–10 min each on a GPU) and 3 detectors (≈ 25 min each on an Apple M4, 20 epochs) on object-wise fold 0 and writes all figures to `figures/` and tables to `outputs/`. Set `RUN_DETECTION = False` in the configuration cell to run only the classification part. `GRASP15_FAST=1` runs a 2-minute check of the whole pipeline.
+- On Kaggle: open the notebook, click *Add Input* and add the dataset `oneoneliu/cornell-grasp`. In *Settings*, turn on a **GPU** and **Internet**. Then click *Run All*.
+- On your own computer: `jupyter notebook notebooks/grasp15_phase2.ipynb`, then *Run All*.
 
-**2. Full 5-fold detection grid (command line).**
+The notebook trains 4 classifiers (about 5–10 min each on a GPU) and 3 detectors (about 25 min each on an Apple M4) on fold 0. Plots go to `figures/` and tables to `outputs/`.
+- To skip detection, set `RUN_DETECTION = False` in the settings cell.
+- For a quick 2-minute check that everything works, set `GRASP15_FAST=1`.
+
+**Full 5-fold experiment (takes a whole night)**
 
 ```bash
-bash run_all.sh data/cornell                      # 4 models x 5 folds + masking sweeps (overnight, 20 epochs as reported)
+bash run_all.sh data/cornell
 python plot_results.py results/obj_fold?.csv --out results/masking_curves.png
+```
 
-# single runs, e.g. the transfer-learning detector on fold 0
+One single run, for example the ResNet-18 detector on fold 0:
+
+```bash
 python train.py --root data/cornell --arch resnet18 --modality rgbdm --mask-aug --split object --fold 0 \
                 --epochs 20 --workers 0 --out runs/obj/r18_rgbdm_aug_f0
 python evaluate.py --runs runs/obj/*_f0 --csv results/obj_fold0.csv --per-image
 ```
 
-**3. Front end.**
+**Web app**
 
 ```bash
-python app/app.py --ckpt outputs/det_CNN_RGB-Dmask.pt     # or any runs/.../best.pt
+python app/app.py --ckpt outputs/det_CNN_RGB-Dmask.pt
 ```
 
-Open <http://127.0.0.1:7860>, upload `pcdXXXXr.png` (and optionally its depth file), choose a masking strategy and drag the *depth removed* slider to see how the predicted grasp changes.
+Open http://127.0.0.1:7860, upload an image (`pcdXXXXr.png`, and its depth file if you have it), and move the slider to remove depth. You can see how the grasp changes.
 
-**4. Tests.** `python -m pytest tests/` (synthetic data, about 20 s on a CPU).
+**Tests**
 
-## Method in brief
+`python -m pytest tests/` (uses a tiny fake dataset, about 20 seconds).
 
-* **Unseen objects:** object-wise 5-fold cross-validation using `z.txt`; 10 % of the training images (from the training objects) are held out for model selection.
-* **No label leakage:** fixed 320×320 centre crop resized to 224×224 (not a crop around the ground-truth grasps).
-* **Augmentation:** rotation, zoom, shift (detection); random crop, flips, brightness/contrast (classification); random depth masking for the robust models.
-* **Depth masking:** a fraction *p* ∈ {0, 0.1, …, 1} of valid depth pixels is removed with `random`, `block`, `edge` or `object` patterns, then filled by Navier–Stokes inpainting. The validity mask is given as an extra channel to `rgbdm` models.
-* **Evaluation:** rectangle criterion (detection); accuracy, precision, recall, F1, ROC-AUC and confusion matrix (classification); McNemar's paired test with Holm correction; Grad-CAM and error analysis.
+## Some details
 
-## Citation
-
-If you use this code, please cite it with the DOI above (see [`CITATION.cff`](CITATION.cff)).
+- 10 % of the training images are kept aside to pick the best model.
+- Every image gets the same centre crop (320×320, then resized to 224×224). We don't crop around the true grasps, so the model can't cheat.
+- Augmentation: rotation, zoom and shift for detection; random crop, flips, brightness and contrast for classification.
+- After removing depth, the holes are filled in with OpenCV inpainting (Navier–Stokes).
 
 ## References
 
-* Y. Jiang, S. Moseson, A. Saxena. *Efficient grasping from RGBD images: learning using a new rectangle representation.* ICRA 2011.
-* I. Lenz, H. Lee, A. Saxena. *Deep learning for detecting robotic grasps.* IJRR 2015.
-* J. Redmon, A. Angelova. *Real-time grasp detection using convolutional neural networks.* ICRA 2015.
-* D. Morrison, P. Corke, J. Leitner. *Closing the loop for robotic grasping (GG-CNN).* RSS 2018.
-* S. Kumra, S. Joshi, F. Sahin. *Antipodal robotic grasping using generative residual convolutional neural network (GR-ConvNet).* IROS 2020.
-* K. He, X. Zhang, S. Ren, J. Sun. *Deep residual learning for image recognition.* CVPR 2016.
-* S. Sajjan et al. *ClearGrasp: 3D shape estimation of transparent objects for manipulation.* ICRA 2020.
-* N. Neverova et al. *ModDrop: adaptive multi-modal gesture recognition.* IEEE TPAMI 2016.
-* R. R. Selvaraju et al. *Grad-CAM: visual explanations from deep networks via gradient-based localization.* ICCV 2017.
+- Jiang, Moseson, Saxena. Efficient grasping from RGBD images: learning using a new rectangle representation. ICRA 2011.
+- Lenz, Lee, Saxena. Deep learning for detecting robotic grasps. IJRR 2015.
+- Redmon, Angelova. Real-time grasp detection using convolutional neural networks. ICRA 2015.
+- Morrison, Corke, Leitner. Closing the loop for robotic grasping (GG-CNN). RSS 2018.
+- Kumra, Joshi, Sahin. Antipodal robotic grasping using generative residual convolutional neural network (GR-ConvNet). IROS 2020.
+- He, Zhang, Ren, Sun. Deep residual learning for image recognition. CVPR 2016.
+- Sajjan et al. ClearGrasp: 3D shape estimation of transparent objects for manipulation. ICRA 2020.
+- Neverova et al. ModDrop: adaptive multi-modal gesture recognition. IEEE TPAMI 2016.
+- Selvaraju et al. Grad-CAM: visual explanations from deep networks via gradient-based localization. ICCV 2017.
 
 ## License
 
-Code: [MIT](LICENSE). The Cornell Grasp Dataset is not included and is subject to its own terms.
+The code is under the MIT license (see `LICENSE`). The Cornell dataset is not included and has its own terms.
