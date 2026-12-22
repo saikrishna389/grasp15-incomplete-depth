@@ -8,5 +8,5 @@
     {"name": "Muthukrishnan, Uttam"}
   ],
   "keywords": ["grasp detection", "CNN", "RGB-D", "missing depth", "transfer learning", "Cornell Grasp Dataset"],
-  "version": "1.0.4"
+  "version": "1.0.5"
 }

@@ -62,7 +62,7 @@ What we see:
 Where to find the numbers:
 - `results/` and `figures/`: the reported run and the 5-fold results
 - `results/earlier_run/`: the earlier run
-- `outputs/`: CSV files from a separate classification-only run (not reported)
+- `outputs/`: not in the repository; the notebook creates it when you run it (tables and model files)
 
 ## Folders
 
@@ -81,7 +81,7 @@ grasp15/                         our Python code
     inference.py      runs a model on one image (used by the app)
 train.py, evaluate.py, plot_results.py, run_all.sh   run the full 5-fold experiment from the terminal
 app/app.py           small web app to try the model
-results/, figures/, outputs/   saved results and plots
+results/, figures/   saved results and plots
 data/                how to download the dataset, and z.txt (which image is which object)
 docs/                pipeline diagram
 tests/, tools/       quick tests on a tiny fake dataset
