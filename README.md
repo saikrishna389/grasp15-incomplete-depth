@@ -11,9 +11,9 @@ Pattern Recognition course project (Project 15, IEEE SEA 2027 CNN project catalo
 
 We train CNNs on the **Cornell Grasp Dataset**, test them on unseen objects (object-wise 5-fold cross-validation), progressively remove 0–100 % of the depth pixels with four realistic failure patterns, and test a cheap robustness recipe: **depth-masking augmentation plus a depth-validity input channel**. Every experiment compares a **CNN trained from scratch** with an **ImageNet-pretrained ResNet-18 (transfer learning)**.
 
-| Kaggle notebook | Dataset | Proposal |
-|---|---|---|
-| [Kaggle notebook](https://www.kaggle.com/code/Krishna389/grasp15-incomplete-depth) | [Cornell Grasp (Kaggle mirror)](https://www.kaggle.com/datasets/oneoneliu/cornell-grasp) | [`docs/Phase2_Proposal.docx`](docs/Phase2_Proposal.docx) |
+| Kaggle notebook | Dataset |
+|---|---|
+| [Kaggle notebook](https://www.kaggle.com/code/Krishna389/grasp15-incomplete-depth) | [Cornell Grasp (Kaggle mirror)](https://www.kaggle.com/datasets/oneoneliu/cornell-grasp) |
 
 ---
 
