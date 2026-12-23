@@ -7,7 +7,7 @@ Sai Krishna Nadakuduru and Uttam Muthukrishnan.
 
 ## What this project is about
 
-A robot that picks things up needs to know where to grab them. It usually looks with a normal colour camera (RGB) and a depth camera (D). The depth camera often fails on glass, shiny or dark objects and leaves holes in the depth image.
+A robot that picks things up needs to know where to grab them. Most robots use a normal colour camera (RGB) together with a depth camera (D), but the depth camera often fails on glass, shiny or dark objects and leaves holes in the depth image.
 
 We wanted to find out:
 
@@ -24,8 +24,8 @@ We use the Cornell Grasp Dataset. The test objects are never used for training (
 
 We worked on two tasks:
 
-- **Classification:** we cut a small 96×96 patch around a grasp rectangle and the model says "good grasp" or "bad grasp". Models: a small CNN from scratch (1.2 M parameters) and ResNet-18 (11.2 M).
-- **Detection (main task):** the model looks at the whole image (224×224) and draws the best grasp rectangle. A grasp counts as correct if it overlaps a true grasp by more than 25 % and the angle is off by less than 30°. Models: a GR-ConvNet-style CNN (1.9 M) and a ResNet-18 U-Net (3.6 M).
+- Classification: we cut a small 96×96 patch around a grasp rectangle and the model says "good grasp" or "bad grasp". Models: a small CNN from scratch (1.2 M parameters) and ResNet-18 (11.2 M).
+- Detection (main task): the model looks at the whole image (224×224) and draws the best grasp rectangle. A grasp counts as correct if it overlaps a true grasp by more than 25 % and the angle is off by less than 30°. Models: a GR-ConvNet-style CNN (1.9 M) and a ResNet-18 U-Net (3.6 M).
 
 To test missing depth, we removed 0 % to 100 % of the depth pixels in four ways: random pixels, blocks, edges and the object itself. We also tried a simple fix: during training we randomly remove depth, and we give the model an extra channel that says which depth pixels are missing (the "validity mask").
 
@@ -40,10 +40,11 @@ To test missing depth, we removed 0 % to 100 % of the depth pixels in four ways:
 | RGB-D + depth removed during training | 86.8 ± 2.6 | 85.3 | 86.3 (object) |
 | RGB-D + validity mask + depth removed during training | 88.0 ± 3.4 | 88.4 | 87.7 (edge) |
 
-What we see:
-- On Cornell, depth does not help much. The objects are single items on a plain table, so colour is already enough.
-- The validity-mask model holds up best when depth is missing. It is never more than about 0.6 points below RGB only. The other two RGB-D models drop by up to 2.8 points.
-- The results change by 3–4 points from fold to fold, which is more than the differences between models. So these are trends, not proven differences.
+On Cornell, depth does not help much. The objects are single items on a plain table, so colour is already enough.
+
+The validity-mask model holds up best when depth is missing: it is never more than about 0.6 points below RGB only. The other two RGB-D models fall up to 2.8 points below it.
+
+The results change by 3–4 points from fold to fold, which is more than the differences between models. So these are trends, not proven differences.
 
 **Classification and detection on fold 0 only** (the run saved in the notebook; an earlier run is in brackets):
 
@@ -102,16 +103,16 @@ It runs on an NVIDIA GPU, an Apple Silicon Mac or a CPU (slow). We used Python 3
 
 ## How to run
 
-**Notebook (easiest)**
+### Notebook (easiest)
 
-- On Kaggle: open the notebook, click *Add Input* and add the dataset `oneoneliu/cornell-grasp`. In *Settings*, turn on a **GPU** and **Internet**. Then click *Run All*.
+- On Kaggle: open the notebook, click *Add Input* and add the dataset `oneoneliu/cornell-grasp`. In *Settings*, turn on a GPU and Internet. Then click *Run All*.
 - On your own computer: `jupyter notebook notebooks/grasp15_phase2.ipynb`, then *Run All*.
 
 The notebook trains 4 classifiers (about 5–10 min each on a GPU) and 3 detectors (about 25 min each on an Apple M4) on fold 0. Plots go to `figures/` and tables to `outputs/`.
 - To skip detection, set `RUN_DETECTION = False` in the settings cell.
 - For a quick 2-minute check that everything works, set `GRASP15_FAST=1`.
 
-**Full 5-fold experiment (takes a whole night)**
+### Full 5-fold experiment (takes a whole night)
 
 ```bash
 bash run_all.sh data/cornell
@@ -126,15 +127,15 @@ python train.py --root data/cornell --arch resnet18 --modality rgbdm --mask-aug 
 python evaluate.py --runs runs/obj/*_f0 --csv results/obj_fold0.csv --per-image
 ```
 
-**Web app**
+### Web app
 
 ```bash
 python app/app.py --ckpt outputs/det_CNN_RGB-Dmask.pt
 ```
 
-Open http://127.0.0.1:7860, upload an image (`pcdXXXXr.png`, and its depth file if you have it), and move the slider to remove depth. You can see how the grasp changes.
+Open http://127.0.0.1:7860, upload an image (`pcdXXXXr.png`, and its depth file if you have it), and move the slider to remove depth and see how the grasp changes.
 
-**Tests**
+### Tests
 
 `python -m pytest tests/` (uses a tiny fake dataset, about 20 seconds).
 
