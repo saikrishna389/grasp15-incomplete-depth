@@ -11,8 +11,8 @@ authors:
     given-names: "Sai Krishna"
   - family-names: "Muthukrishnan"
     given-names: "Uttam"
-version: 1.0.5
-date-released: 2026-12-22
+version: 1.0.6
+date-released: 2026-12-23
 license: MIT
 doi: "10.5281/zenodo.25396165"
 repository-code: "https://github.com/saikrishna389/grasp15-incomplete-depth"
